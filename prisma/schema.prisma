@@ -1,0 +1,87 @@
+// Monaco Resort — Prisma schema
+// Core entities per architecture.md:
+//   Apartment (slug, name, description, size, price, amenities, modelNode)
+//   Booking   (apartmentId, checkIn, checkOut, guests, status, guest info)
+//   Hotspot   (location mirror for future CMS editing)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+}
+
+model Apartment {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  name          String
+  tagline       String
+  description   String
+  /// Interior size in m²
+  size          Int
+  /// Nightly rate in whole EUR
+  pricePerNight Int
+  maxGuests     Int
+  bedrooms      Int
+  bathrooms     Int
+  /// Name of the mesh group inside the resort GLB (model-integration skill)
+  modelNode     String?
+  amenities     String[]
+  bookings      Booking[]
+  hotspots      Hotspot[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("apartments")
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  /// Human-friendly confirmation reference, e.g. MNC-4KQ7XZ
+  reference   String        @unique
+  apartment   Apartment     @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  apartmentId String
+  /// UTC midnight of the check-in day (check-in day included)
+  checkIn     DateTime
+  /// UTC midnight of the check-out day (check-out day excluded)
+  checkOut    DateTime
+  guests      Int
+  /// Total price stored at time of booking (EUR)
+  totalPrice  Int
+  status      BookingStatus @default(pending)
+  guestName   String
+  guestEmail  String
+  createdAt   DateTime      @default(now())
+
+  @@index([apartmentId, checkIn, checkOut])
+  @@index([guestEmail])
+  @@map("bookings")
+}
+
+/// DB mirror of lib/locations.ts — kept basic for v1 (see project-setup skill).
+model Hotspot {
+  id          String     @id @default(cuid())
+  /// Matches the `id` of the client-side Location entry
+  locationId  String     @unique
+  name        String
+  /// teleport | apartment | poi
+  type        String
+  positionX   Float
+  positionY   Float
+  positionZ   Float
+  targetX     Float
+  targetY     Float
+  targetZ     Float
+  apartment   Apartment? @relation(fields: [apartmentId], references: [id])
+  apartmentId String?
+
+  @@map("hotspots")
+}
