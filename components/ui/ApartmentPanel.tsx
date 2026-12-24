@@ -27,7 +27,6 @@ export default function ApartmentPanel() {
   const [apartmentError, setApartmentError] = useState<string | null>(null);
 
   const [bookedRanges, setBookedRanges] = useState<AvailabilityResponse["bookedRanges"]>([]);
-  const [availabilityLoading, setAvailabilityLoading] = useState(false);
 
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [checkOut, setCheckOut] = useState<string | null>(null);
@@ -40,9 +39,7 @@ export default function ApartmentPanel() {
 
   const open = Boolean(slug) && !isTransitioning;
 
-  /* ---- fetch apartment details + availability (booking-flow step 3) ---- */
   const loadAvailability = useCallback(async (apartmentSlug: string) => {
-    setAvailabilityLoading(true);
     try {
       const res = await fetch(`/api/apartments/${apartmentSlug}/availability`, {
         cache: "no-store",
@@ -52,8 +49,6 @@ export default function ApartmentPanel() {
       setBookedRanges(data.bookedRanges);
     } catch {
       setBookedRanges([]);
-    } finally {
-      setAvailabilityLoading(false);
     }
   }, []);
 
@@ -90,7 +85,6 @@ export default function ApartmentPanel() {
     }
   }, [slug, load]);
 
-  /* ---- Escape closes the panel ---- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) closePanel();
@@ -99,7 +93,6 @@ export default function ApartmentPanel() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, closePanel]);
 
-  /* ---- booking submission (booking-flow steps 5–7) ---- */
   const nights =
     checkIn && checkOut ? diffDays(parseDay(checkIn), parseDay(checkOut)) : 0;
   const total = apartment ? nights * apartment.pricePerNight : 0;
@@ -130,7 +123,6 @@ export default function ApartmentPanel() {
       }
       setBooking(data as BookingResponse);
       setSubmitState("success");
-      // refresh booked ranges so the calendar reflects the new hold
       loadAvailability(slug);
     } catch {
       setError("Network error — please try again.");
@@ -148,7 +140,6 @@ export default function ApartmentPanel() {
       }`}
       aria-hidden={!open}
     >
-      {/* header */}
       <div className="flex items-center justify-between border-b border-[#0b2e2b]/8 px-6 py-5">
         <div>
           <p className="text-[10px] uppercase tracking-[0.28em] text-[#75846d]">Residence</p>
@@ -188,7 +179,7 @@ export default function ApartmentPanel() {
               ))}
             </div>
 
-            {apartment.amenities?.length > 0 && (
+            {apartment.amenities && apartment.amenities.length > 0 && (
               <div className="mt-6">
                 <p className="text-[10px] uppercase tracking-[0.22em] text-[#75846d]">Amenities</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
@@ -211,7 +202,6 @@ export default function ApartmentPanel() {
               <div className="mt-3">
                 <AvailabilityCalendar
                   bookedRanges={bookedRanges}
-                  loading={availabilityLoading}
                   checkIn={checkIn}
                   checkOut={checkOut}
                   onChange={(ci, co) => {
