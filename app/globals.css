@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/*
+ * Monaco Resort — Solara-inspired design tokens.
+ * Source of truth: references/design-system.md
+ * Palette: deep coastal teal + warm off-white surfaces + restrained gold.
+ */
+@theme {
+  /* Primary backgrounds */
+  --color-bg: #0b2e2b;
+  --color-bg-deep: #071f1d;
+  --color-surface: #e8ece6;
+  --color-surface-elevated: #f4f6f3;
+
+  /* Accent & interactive */
+  --color-accent: #75846d;
+  --color-accent-hover: #65735e;
+  --color-gold: #c9a86c;
+  --color-gold-soft: #e2cf9f;
+
+  /* Text */
+  --color-ink: #f7f7f7;
+  --color-ink-muted: #b8c0b6;
+  --color-ink-on-light: #1a2e2b;
+  --color-ink-muted-on-light: #5a6b66;
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-border-light: rgba(26, 46, 43, 0.12);
+
+  /* Typography */
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.5s ease both;
+  --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * Base layer
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(201, 168, 108, 0.35);
+    color: #f7f7f7;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(201, 168, 108, 0.6);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Small shared utilities
+ */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* Elegant thin gold hairline used across headings */
+@utility hairline-gold {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 168, 108, 0.85),
+    transparent
+  );
+}
